@@ -186,8 +186,9 @@ def _executar(job: str, pedido: dict) -> None:
             ref, ref_txt = _resolver_voz(pedido)
             base.update(mode="clone", ref_audio_path=ref, ref_text=ref_txt)
         elif fora and not instrucao:
-            raise RuntimeError(f"O motor de voz não entende {', '.join(fora)}. Escolha nos atributos o gênero, a idade, "
-                               "o tom, o estilo ou o sotaque (a descrição extra só aceita essas mesmas opções).")
+            raise RuntimeError(f"O motor de voz não entende {', '.join(fora)}. "
+                               "Escolha nos atributos o gênero, a idade, o tom, o estilo ou o sotaque "
+                               "(a descrição extra só aceita essas mesmas opções).")
         else:
             base["mode"] = "design" if instrucao else "auto"
         if instrucao:

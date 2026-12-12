@@ -138,7 +138,8 @@ function Coletar {
     # pacote: o MANIFESTO.json (gravado pelo montar_beta) diz o resumo de cada arquivo desta versão
     $pac = [ordered]@{ manifesto = $false; versao = $null; diferentes = @(); sobrando = @() }
     $vt = Join-Path $Pasta "VERSAO.txt"
-    if (Test-Path $vt) { $pac.versao = (Get-Content -LiteralPath $vt -Encoding UTF8 -TotalCount 1) }
+    # [string]: o Get-Content pendura PSPath, PSDrive e PSProvider no texto, e o ConvertTo-Json -Depth 8 do fim estourava a memória (PS 5.1)
+    if (Test-Path $vt) { $pac.versao = [string](Get-Content -LiteralPath $vt -Encoding UTF8 -TotalCount 1) }
     $man = Join-Path $Pasta "MANIFESTO.json"
     if (Test-Path $man) {
         $m = Get-Content -LiteralPath $man -Raw -Encoding UTF8 | ConvertFrom-Json

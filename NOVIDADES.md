@@ -9,6 +9,8 @@ sozinha depois de cada atualização e quando você clica na versão (no rodapé
   calm) não derrubam mais a geração inteira. Elas ficam de fora e um aviso embaixo do campo mostra quais são; o
   motor só entende as opções dos atributos (gênero, idade, tom, estilo e sotaque). Vale também para a narração
   dos vídeos e para os projetos que já tinham essa descrição guardada.
+- Instalação com IA: o diagnóstico da instalação (Passo 5 do INSTALAR-COM-IA.md) não para mais por falta de memória
+  no PowerShell que já vem no Windows. Ele grava o relatório e a conferência fecha.
 
 ## 1.0.2
 - Cancelar a produção também pela barra da esquerda: cada vídeo da lista "Em produção" tem o botão Cancelar (dois

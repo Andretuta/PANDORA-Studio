@@ -54,7 +54,7 @@ export const sotaque = v => !faladoDiferente(v) && v.modo === "clone" && v.idiom
 // o motor de voz só entende as opções da lista DESIGN, uma de cada grupo: o resto derrubava a geração inteira. A mesma regra
 // de pandora/nucleo/voz/omnivoice/descricao.py (separar), que o servidor aplica de novo; testes/test_voz_descricao.py trava as listas
 const GRUPO = new Map(DESIGN.flatMap(([, , ops], g) => ops.filter(([o]) => o).map(([o]) => [o, g])));
-function separarDescricao(v) {
+export function separarDescricao(v) {
   const usa = [], fora = [], tomados = new Set();
   const extras = String(v.instrucao || "").split(/[,，]/).map(p => p.trim()).filter(Boolean);
   for (const p of [...DESIGN.map(([k]) => (v.design || {})[k]).filter(Boolean), ...extras]) {
