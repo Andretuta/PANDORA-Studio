@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, Cpu, Mic, Pause, Play } from "lucide-react";
 import { hrefDe } from "../../rota.js";
 import Escolha from "./Escolha.jsx";
+import ForaDoMotor from "./ForaDoMotor.jsx";
 import TrocarVoz from "./TrocarVoz.jsx";
-import { ABRE, DESIGN, IDIOMAS, NOME_IDIOMA, amostra, faladoDiferente, iniciais, nomeIdioma, sotaque, useMovimento, virgula } from "./comum.js";
+import { ABRE, DESIGN, DICA_EXTRA, IDIOMAS, NOME_IDIOMA, amostra, faladoDiferente, iniciais, nomeIdioma, sotaque, useMovimento, virgula } from "./comum.js";
 
 const COMO = [["clone", "Clonar uma voz"], ["design", "Criar por descrição"], ["auto", "Automática"]];
 const PAUSAS = [["curtas", "Curtas"], ["padrao", "Padrão"], ["longas", "Longas"], ["modelo", "Do modelo"]];
@@ -69,7 +70,8 @@ export default function VozCartao({ v, mudar, mudarAjuste, vozes, favs, erroVoze
           </div>
           <label className="rotulo" htmlFor="vz-instr">Descrição extra</label>
           <textarea className="campo" id="vz-instr" rows={3} value={v.instrucao} onChange={e => mudar("instrucao", e.target.value)}
-            placeholder="opcional, em inglês, como o modelo entende (ex.: calm, warm)" />
+            placeholder={DICA_EXTRA} />
+          <ForaDoMotor v={v} className="aviso-voz atencao" />
           <p className="texto-p">A voz é criada pela descrição. Gostou? Salve na <a href={hrefDe("/voz/biblioteca")}>Biblioteca</a>.</p>
         </div>
       )}

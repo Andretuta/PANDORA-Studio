@@ -5,7 +5,8 @@ import { motion } from "motion/react";
 import { Check, FileAudio, FolderOpen, Mic, Play, RefreshCw, Sparkles, Upload } from "lucide-react";
 import Janela from "../../casco/Janela.jsx";
 import BotaoOuvir from "./BotaoOuvir.jsx";
-import { DESIGN, IDIOMAS, instrucaoDesign, useMovimento, virgula } from "./comum.js";
+import ForaDoMotor from "./ForaDoMotor.jsx";
+import { DESIGN, DICA_EXTRA, IDIOMAS, SEM_ATRIBUTO, foraDoMotor, instrucaoDesign, useMovimento, virgula } from "./comum.js";
 import { enviarRef, esperar, gerar, salvarClone, salvarDescrita, transcrever, urlJob } from "./dadosBiblioteca.js";
 
 const FRASE = "Oi, eu sou a Pandora!";
@@ -56,7 +57,7 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
   };
   const descricao = instrucaoDesign(v);
   const ouvirDesc = async () => {
-    if (!descricao) { avisar("Descreva a voz.", "erro"); return; }
+    if (!descricao) { avisar(foraDoMotor(v).length ? SEM_ATRIBUTO : "Descreva a voz.", "erro"); return; }
     const dsc = descricao;
     setOcupado("ouvir");
     setErroDesc("");
@@ -203,8 +204,9 @@ export default function NovaVoz({ modoInicial, refInicial, v, mudar, som, aoFech
             ))}
             <div>
               <label className="vb-campo-rot" htmlFor="vb-desc">Descrição extra</label>
-              <textarea className="campo" id="vb-desc" rows={3} value={v.instrucao || ""} onChange={ev => mudar("instrucao", ev.target.value)} placeholder="voz feminina, adulta, calma, com sorriso na fala" />
+              <textarea className="campo" id="vb-desc" rows={3} value={v.instrucao || ""} onChange={ev => mudar("instrucao", ev.target.value)} placeholder={DICA_EXTRA} />
             </div>
+            <ForaDoMotor v={v} className="vb-alerta" />
             <p className="texto-p">Vai para o motor: {descricao || "nada ainda"}</p>
             <div>
               <label className="vb-campo-rot" htmlFor="vb-frase-desc">Frase de teste</label>

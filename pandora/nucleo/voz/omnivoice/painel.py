@@ -22,7 +22,7 @@ import numpy as np
 import requests
 
 from ...util import RAIZ, TravaGPU, ffmpeg_exe, gravar_json, ler_json, log
-from . import longo, motor, vozes
+from . import descricao, longo, motor, vozes
 
 REFERENCIA_MAX_S = 12.0     # acima disto, corta uma cópia
 REFERENCIA_CORTE_S = 10.0   # tamanho alvo da cópia
@@ -179,13 +179,19 @@ def _executar(job: str, pedido: dict) -> None:
         # o sotaque de propósito (persona) vem da VOZ de outro idioma, com texto e fala no mesmo
         base["language"] = str(pedido.get("idioma_falado") or "")[:8] or lang
         base["language"] = {"ar": "arb"}.get(base["language"], base["language"])  # o motor chama o árabe de "arb"; com "ar" falava sem idioma
+        instrucao, fora = descricao.separar(pedido.get("instrucao"))
+        if fora:  # palavra que o motor não entende derrubava a geração inteira (erro 500): fica de fora
+            log(f"  OmniVoice: o motor de voz não entende {', '.join(fora)}: ficou de fora da descrição")
         if modo == "clone":
             ref, ref_txt = _resolver_voz(pedido)
             base.update(mode="clone", ref_audio_path=ref, ref_text=ref_txt)
+        elif fora and not instrucao:
+            raise RuntimeError(f"O motor de voz não entende {', '.join(fora)}. Escolha nos atributos o gênero, a idade, "
+                               "o tom, o estilo ou o sotaque (a descrição extra só aceita essas mesmas opções).")
         else:
-            base.update(mode="design" if (pedido.get("instrucao") or "").strip() else "auto")
-        if (pedido.get("instrucao") or "").strip():
-            base["instruct"] = pedido["instrucao"].strip()
+            base["mode"] = "design" if instrucao else "auto"
+        if instrucao:
+            base["instruct"] = instrucao
         semente = base.pop("seed", None)
         texto = pedido["texto"].strip()
         cfg = load_texto_longo_config(vozes.VOZES_DIR)

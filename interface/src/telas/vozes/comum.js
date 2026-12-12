@@ -51,7 +51,32 @@ export function useVoz() {
 // voz de outro idioma com texto e fala iguais = sotaque de propósito; idioma falado diferente do texto = a fala sai errada
 export const faladoDiferente = v => !!v.falado && v.falado !== v.idioma;
 export const sotaque = v => !faladoDiferente(v) && v.modo === "clone" && v.idioma !== "auto" && !!(v.voz && v.voz.idioma) && curto(v.voz.idioma) !== v.idioma;
-export const instrucaoDesign = v => [...DESIGN.map(([k]) => (v.design || {})[k]), (v.instrucao || "").trim()].filter(Boolean).join(", ");
+// o motor de voz só entende as opções da lista DESIGN, uma de cada grupo: o resto derrubava a geração inteira. A mesma regra
+// de pandora/nucleo/voz/omnivoice/descricao.py (separar), que o servidor aplica de novo; testes/test_voz_descricao.py trava as listas
+const GRUPO = new Map(DESIGN.flatMap(([, , ops], g) => ops.filter(([o]) => o).map(([o]) => [o, g])));
+function separarDescricao(v) {
+  const usa = [], fora = [], tomados = new Set();
+  const extras = String(v.instrucao || "").split(/[,，]/).map(p => p.trim()).filter(Boolean);
+  for (const p of [...DESIGN.map(([k]) => (v.design || {})[k]).filter(Boolean), ...extras]) {
+    const n = p.toLowerCase(), g = GRUPO.get(n);
+    if (usa.includes(n)) continue;
+    if (g === undefined || tomados.has(g)) {
+      fora.push(p);
+    } else {
+      tomados.add(g);
+      usa.push(n);
+    }
+  }
+  return { usa: usa.join(", "), fora };
+}
+export const foraDoMotor = v => separarDescricao(v).fora;
+export const instrucaoDesign = v => separarDescricao(v).usa;
+export const DICA_EXTRA = "opcional, em inglês: só as mesmas opções dos atributos (ex.: female, low pitch)";
+export const SEM_ATRIBUTO = "O motor de voz não entende nenhuma palavra da descrição. Escolha nos atributos o gênero, a idade, o tom, o estilo ou o sotaque.";
+// descrição só com palavras de fora: diz o que fazer, em vez de sair uma voz automática escondida
+function conferirDescricao(v) {
+  if (v.modo === "design" && !instrucaoDesign(v) && foraDoMotor(v).length) throw new Error(SEM_ATRIBUTO);
+}
 
 export function pedido(v, texto) {
   const p = { modo: v.modo, texto, idioma: v.idioma, idioma_falado: v.falado || null, ajustes: v.ajustes, pausas: PAUSAS[v.pausas],
@@ -61,15 +86,19 @@ export function pedido(v, texto) {
     p.origem = v.voz.origem;
     p[{ biblioteca: "voz_id", catalogo: "catalogo_nome", arquivo: "referencia_id" }[v.voz.origem]] = v.voz.id;
   } else if (v.modo === "design") {
+    conferirDescricao(v);
     p.instrucao = instrucaoDesign(v) || null;
     if (!p.instrucao) p.modo = "auto";
   }
   return p;
 }
 
-export const cfgProjeto = v => ({ modo: v.modo, origem: v.voz ? v.voz.origem : "biblioteca", voz_id: v.voz ? v.voz.id : null, idioma: v.idioma, idioma_falado: v.falado || null,
-  idioma_voz: (v.voz && v.voz.idioma) || null, instrucao: v.modo === "design" ? instrucaoDesign(v) : null, ajustes: v.ajustes, pausas: v.pausas,
-  revisao: { revisar: v.revisar, voz_com_sotaque: sotaque(v) } });
+export function cfgProjeto(v) {
+  conferirDescricao(v);
+  return { modo: v.modo, origem: v.voz ? v.voz.origem : "biblioteca", voz_id: v.voz ? v.voz.id : null, idioma: v.idioma, idioma_falado: v.falado || null,
+    idioma_voz: (v.voz && v.voz.idioma) || null, instrucao: v.modo === "design" ? instrucaoDesign(v) : null, ajustes: v.ajustes, pausas: v.pausas,
+    revisao: { revisar: v.revisar, voz_com_sotaque: sotaque(v) } };
+}
 
 // mesma conta da etapa Tamanho: velocidade medida da voz (GET /api/voz-motor/ritmo); sem medida, 900 caracteres por minuto
 export const durVoz = (n, cpm) => { if (!n) return "0 s"; const s = n / (cpm || 900) * 60; return s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(s / 60)} min`; };
