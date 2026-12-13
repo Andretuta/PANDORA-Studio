@@ -8,8 +8,9 @@ RESPONDE NÃO É O CLAUDE, o pedido ganha um reforço (`reforco`): um exemplo co
 roteiro, um MOLDE pronto para preencher (o do canal imitado pelo Mímico, quando o projeto tem; senão um dos três do
 PANDORA). A direção também manda lotes menores (`LOTE_DIRECAO`). O Claude continua recebendo o pedido de sempre.
 
-O que fica no Claude no preset "economica" (llm.PRESETS): pesquisa na web, conferência de foto, o juiz (no modelo mais
-leve) e o motion (nos presets, o Claude forte). Com pouco motion, quem dá movimento são as coreografias de imagem (coreografia.py).
+O que fica no Claude no preset "economica" (llm.PRESETS): conferência de foto, o juiz (no modelo mais leve) e o motion
+(nos presets, o Claude forte); a pesquisa na web vai para o Codex e o Antigravity, com o Claude de reserva.
+Com pouco motion, quem dá movimento são as coreografias de imagem (coreografia.py).
 """
 from __future__ import annotations
 

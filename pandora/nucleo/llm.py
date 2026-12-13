@@ -22,7 +22,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import cadeia_validada, ia_aplicativos, roteiro_modelo
+from . import cadeia_validada, data_atual, ia_aplicativos, roteiro_modelo
 from .config import cfg
 from .util import PROGRAMA, RAIZ, exe_valido, log, rodar_com_prazo
 from .llm_sinais import PADRAO_COTA, trecho_de_cota, motivo_do_prazo, sem_linhas_da_resposta, silencio_maximo_s, motivo  # noqa: F401  moram lá desde 11/12 (teto de linhas)
@@ -156,7 +156,7 @@ MOTION_SO = ("opus", "sonnet")
 # "claude" = o modelo padrão do Claude em Configurar APIs; "agente" = IA guia pelo MCP (hoje o caminho do Antigravity)
 PRESETS = {
     # Automático (10/12): a ordem é só o ponto de partida; cadeia_validada põe na frente quem já respondeu neste PC. O Codex é a
-    # última reserva onde ele consegue (texto e imagem anexada; sem web nem arquivos): quem só tem o GPT também produz.
+    # reserva onde ele consegue (texto, imagem anexada e web; não grava arquivos): quem só tem o GPT também produz.
     "pre_selecionado": {"escrita": ["claude", "codex"], "direcao": ["codex", "claude"], "motion": ["opus", "sonnet"],
                         "busca": ["claude", "agente"], "visao": ["claude", "codex"], "mimico": ["claude"], "diretor": ["claude", "codex"]},
     "tudo_claude": {**{a: ["claude"] for a in ("escrita", "direcao", "busca", "visao", "mimico", "diretor")}, "motion": ["opus", "sonnet"]},
@@ -164,7 +164,7 @@ PRESETS = {
     "economizar": {"escrita": ["codex", "sonnet"], "direcao": ["codex", "haiku"], "motion": ["sonnet", "opus"],
                    "busca": ["sonnet", "agente"], "visao": ["haiku", "sonnet"], "mimico": ["sonnet"], "diretor": ["haiku", "codex"]},
     # IA econômica (12/11): Codex (GPT), Antigravity (Gemini) e OpenCode escrevem e dirigem, com molde e exemplo no pedido
-    # (pandora/nucleo/economica.py). Ficam no Claude: a web (só ele pesquisa; por isso o Sonnet está na escrita), a conferência
+    # (pandora/nucleo/economica.py). Ficam no Claude: a web de reserva (o Sonnet no fim da escrita), a conferência
     # de foto e o juiz, no modelo mais leve, e o motion (nos presets, o Claude forte).
     "economica": {"escrita": ["codex", "antigravity", "opencode", "sonnet"], "direcao": ["codex", "antigravity", "opencode", "haiku"],
                   "motion": ["sonnet", "opus"], "busca": ["haiku", "sonnet"], "visao": ["haiku", "antigravity"],
@@ -239,9 +239,9 @@ def precisa_de(ferramentas: list[str] | None, imagens) -> set[str]:
 
 
 def capacidades(modelo: str) -> set[str]:
-    """O que cada IA faz pelo PANDORA. Codex: vê imagens (--image), sem web nem gravar arquivos (sandbox só leitura)."""
+    """O que cada IA faz pelo PANDORA. Codex: vê imagens (--image) e pesquisa na web; não grava arquivos (só leitura)."""
     if modelo.split(":")[0] == "codex":
-        return {"imagens"}
+        return {"imagens", "web"}
     if modelo.split(":")[0] == "antigravity":  # o agy abre sozinho a imagem copiada para a pasta dele (testado 10/11 com Gemini)
         return {"imagens", "web"}  # e pesquisa na web com a ferramenta própria (testado 17/11 com Gemini 4 Hydrogen)
     if modelo.split(":")[0] == "opencode":  # só texto: sem permissão de ferramentas (o OpenCode roda sem --auto)
@@ -437,7 +437,7 @@ def perguntar(
                 raise ErroAusente("nenhuma IA conectada pelo plugue do PANDORA: abra a sua IA e peça para ela pegar as tarefas, ou desligue \"A IA conectada escreve\"")
         try:
             from .economica import reforco  # IA que não é o Claude recebe molde e exemplo completo no pedido
-            r = _um(m, prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, prazo, projeto, etapa, imagens)
+            r = _um(m, data_atual.no_pedido() + prompt + reforco(etapa, m, projeto), schema, sistema, ferramentas, pasta, tentativas, prazo, projeto, etapa, imagens)
         except Exception as e:
             cadeia_validada.anotar(m, e)
             raise
@@ -485,13 +485,14 @@ def perguntar(
 
 
 def _perguntar_codex(nome: str, prompt: str, schema: dict, sistema: str | None, pasta: Path | None, tentativas: int,
-                     timeout: int, projeto, etapa: str, imagens) -> dict:
-    """Codex CLI (`codex exec`) com o login do ChatGPT já feito no PC. Só leitura, sem a config do usuário (MCP, ganchos).
+                     timeout: int, projeto, etapa: str, imagens, ferramentas: list[str] | None) -> dict:
+    """Codex CLI (`codex exec`) com o login do ChatGPT. Só leitura, sem a config do usuário; pesquisa ao vivo se a etapa pede.
     O esquema vai no texto (o --output-schema do Codex exige esquema estrito, que os do PANDORA não são)."""
     exe = _codex_exe()
     saida = RAIZ / "cache" / "prompts" / f"codex_{os.getpid()}_{threading.get_ident()}.txt"
     saida.parent.mkdir(parents=True, exist_ok=True)
     args = [exe, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--color", "never",
+            "-c", f'web_search="{"live" if "web" in precisa_de(ferramentas, None) else "disabled"}"',  # web só na etapa que pede
             "-s", "read-only", "-o", str(saida)] + (["-m", nome] if nome else []) + (["-C", str(pasta)] if pasta else [])
     args += [f"--image={i}" for i in imagens or []]  # "=": o --image aceita vários e engoliria o que vem depois
     texto = (f"{sistema or SISTEMA_CURTO}\n\n{prompt}\n\nResponda SOMENTE com um objeto JSON válido que siga este esquema "
@@ -782,7 +783,7 @@ def _modelo_do_plano(ia: str, escolhido: str, projeto, vale: str = "o padrão do
 def _um(modelo, prompt, schema, sistema, ferramentas, pasta, tentativas, timeout, projeto, etapa, imagens) -> dict:
     """Uma IA só, com as tentativas dela. ErroCota e ErroAusente sobem para a reserva assumir."""
     if modelo.split(":")[0] == "codex":
-        return _perguntar_codex(modelo.partition(":")[2], prompt, schema, sistema, pasta, tentativas, timeout, projeto, etapa, imagens)
+        return _perguntar_codex(modelo.partition(":")[2], prompt, schema, sistema, pasta, tentativas, timeout, projeto, etapa, imagens, ferramentas)
     if modelo.split(":")[0] == "opencode":
         return _perguntar_opencode(modelo.partition(":")[2], prompt, schema, sistema, tentativas, timeout, projeto, etapa)
     if modelo.split(":")[0] == "antigravity":

@@ -19,7 +19,11 @@ function Estado({ modelo, av }) {
 const nomeCurto = f => String(f.nome || f.id).replace(/ \(.*/, "");
 // o que acontece quando o Claude falta, dito na linha da função (11/12)
 const NOTA = {
-  escrita: <span data-fn="ia_pesquisa_sem_web_assume">Sem o Claude, a pesquisa vai para a sua IA mesmo sem web, com aviso.</span>,
+  escrita: <>
+    <span data-fn="codex_pesquisa_na_web">Claude, Codex e Antigravity pesquisam na internet. </span>
+    <span data-fn="ia_pesquisa_sem_web_assume">Sem nenhum deles, a pesquisa vai para a sua IA mesmo sem web, com aviso. </span>
+    <span data-fn="ia_sabe_a_data_de_hoje">Toda IA recebe a data de hoje.</span>
+  </>,
   motion: <span data-fn="ia_motion_outras_ias">As suas outras IAs ficam de reserva do motion.</span>,
   visao: <span data-fn="ia_revisor_com_a_ia_da_pessoa">Sem o Claude no PC, a revisão das imagens usa esta IA.</span>,
 };
