@@ -38,6 +38,9 @@ export const prog = m => !m ? "" : ["claude", "fable", "sonnet", "opus", "haiku"
 export const MODELOS_CLAUDE = OPS_IA.filter(o => o[0] !== "claude" && prog(o[0]) === "claude");
 export const nomeOp = m => { const o = OPS_IA.find(x => x[0] === m); return o ? o[1] : m; };
 export const nomeCer = k => (CER[k] || [k])[0];
+// programa achado só como aplicativo, sem a linha de comando que o PANDORA usa: o aviso do servidor e o selo do cartão
+export const soOApp = ig => ({ claude: ig.claude_so_do_app, antigravity: ig.antigravity_so_o_app });
+export const SELO_SO_O_APP = { claude: "só o do app Claude · falta o oficial", antigravity: "só o aplicativo · falta o agy" };
 export const seg = s => String(s).replace(".", ",");
 export const juntar = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 

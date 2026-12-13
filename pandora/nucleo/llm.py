@@ -22,7 +22,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import cadeia_validada, roteiro_modelo
+from . import cadeia_validada, ia_aplicativos, roteiro_modelo
 from .config import cfg
 from .util import PROGRAMA, RAIZ, exe_valido, log, rodar_com_prazo
 from .llm_sinais import PADRAO_COTA, trecho_de_cota, motivo_do_prazo, sem_linhas_da_resposta, silencio_maximo_s, motivo  # noqa: F401  moram lá desde 11/12 (teto de linhas)
@@ -83,10 +83,12 @@ def _codex_exe() -> str:
     if not c:
         w = shutil.which("codex")  # npm noutra pasta (nvm, prefixo trocado; o Node do instalador grava em runtime/node)
         pastas = [Path(os.environ.get("APPDATA", "")) / "npm"] + [b / "runtime" / "node" for b in (RAIZ, PROGRAMA)] + ([Path(w).parent] if w else [])
-        c = next((str(x) for p in pastas for x in (p / "node_modules" / "@openai" / "codex").glob(
-            "node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe")), None) or w
+        npm = next((str(x) for p in pastas for x in (p / "node_modules" / "@openai" / "codex").glob(
+            "node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe")), None)
+        # o primeiro que abre (um do npm quebrado não esconde o do aplicativo); todos quebrados: o achado vira "com defeito"
+        c = next((x for x in (npm, w, ia_aplicativos.codex_do_aplicativo()) if x and exe_valido(x)), None) or npm or w
     if not _conferido(c, "Codex"):
-        raise ErroAusente("Codex CLI não encontrado. Instale com 'npm i -g @openai/codex' e entre com 'codex login'.")
+        raise ErroAusente(ia_aplicativos.CODEX_AUSENTE)
     return c
 
 
@@ -116,12 +118,9 @@ def _opencode_exe() -> str:
 
 
 def _antigravity_exe() -> str:
-    c = cfg().get("antigravity_exe") or shutil.which("agy")
-    if not c:
-        candidato = Path(os.environ.get("LOCALAPPDATA", "")) / "agy" / "bin" / "agy.exe"
-        c = str(candidato) if candidato.exists() else None
+    c = ia_aplicativos.agy_candidato(cfg().get("antigravity_exe"))
     if not _conferido(c, "Antigravity"):
-        raise ErroAusente("Antigravity (agy) não encontrado. Instale o Antigravity e entre com a sua conta.")
+        raise ErroAusente(ia_aplicativos.aviso_sem_agy())
     return c
 
 

@@ -4,6 +4,12 @@ O que mudou em cada versão, a mais nova primeiro. O número tem três partes: o
 com funções novas e o primeiro com mudanças grandes. O PANDORA mostra estas notas na janela "O que mudou", que abre
 sozinha depois de cada atualização e quando você clica na versão (no rodapé ou em Ajustes › Sobre).
 
+## 1.0.4
+- IA de texto: o Codex instalado como aplicativo (pela Loja da Microsoft) agora é achado. O PANDORA usa o Codex
+  que vem dentro do aplicativo, com o mesmo login, e você não precisa instalar mais nada.
+- Antigravity: com só o aplicativo instalado, a tela da IA de texto avisa que falta o agy, a linha de comando
+  dele, que é instalada à parte, e mostra o comando oficial para instalar.
+
 ## 1.0.3
 - Voz criada por descrição: palavras que o motor de voz não entende na Descrição extra (como epic, solemn ou
   calm) não derrubam mais a geração inteira. Elas ficam de fora e um aviso embaixo do campo mostra quais são; o

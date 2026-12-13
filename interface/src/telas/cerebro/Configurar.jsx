@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { Check, Circle, CircleDot, X } from "lucide-react";
 import { api } from "../../api.js";
 import { hrefDe } from "../../rota.js";
-import { CER, PARA, U, confirmar, corpoUmaIA, funcoes, nomeOp, principal, seg } from "./dados.js";
+import { CER, PARA, U, confirmar, corpoUmaIA, funcoes, nomeOp, principal, seg, soOApp } from "./dados.js";
 import { IaIco, useEntrada } from "./comum.jsx";
 import AvisosTeste from "./AvisosTeste.jsx";
 import "../../estilo/cerebro.css";
@@ -39,7 +39,7 @@ export default function Configurar({ query, ir, config }) {
       const c = await api("/api/config");
       const p1 = passo(`Procurando o ${nome} neste computador…`);
       if (!(c.inteligencia.programas || {})[ia]) {
-        muda(p1, "x", ia === "claude" && c.inteligencia.claude_so_do_app ? c.inteligencia.claude_so_do_app : `instale o ${nome} e faça o login nele; depois volte aqui`, `${nome} não encontrado neste computador`);
+        muda(p1, "x", soOApp(c.inteligencia)[ia] || `instale o ${nome} e faça o login nele; depois volte aqui`, `${nome} não encontrado neste computador`);
         if (vivo.current) setFim({ ok: false });
         return;
       }

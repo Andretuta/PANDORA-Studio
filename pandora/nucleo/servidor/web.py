@@ -1038,6 +1038,7 @@ def _config_publica() -> dict:
 def _inteligencia() -> dict:
     """Tela 29: funções com a lista efetiva de IAs e o que cada uma precisa, as predefinições e os programas no PC."""
     from ..llm import (CLAUDE_SO_DO_APP, FUNCOES, PRESETS, SEM_ETAPA, ErroLLM, _antigravity_exe, claude_do_app, _codex_exe, _opencode_exe, cadeia_da_area, selo_cerebro)
+    from ..ia_aplicativos import antigravity_so_o_app
 
     def tem(f):
         try:
@@ -1053,7 +1054,8 @@ def _inteligencia() -> dict:
             "selo": selo_cerebro(),  # o selo "é o cérebro" da abertura e da conversa (o texto sai daqui, testado)
             "programas": {"claude": (claude := _claude_ok()), "codex": codex, "antigravity": antigravity, "opencode": tem(_opencode_exe)},
             # nota (c) de um testador: só o claude.exe do app desktop, que não tem login próprio; a tela explica o que instalar
-            "claude_so_do_app": CLAUDE_SO_DO_APP if not claude and claude_do_app() else None}
+            "claude_so_do_app": CLAUDE_SO_DO_APP if not claude and claude_do_app() else None,
+            "antigravity_so_o_app": antigravity_so_o_app(cfg().get("antigravity_exe"))}  # só o editor do Antigravity, sem o agy
 
 
 def _salvar_config(d: dict) -> dict:

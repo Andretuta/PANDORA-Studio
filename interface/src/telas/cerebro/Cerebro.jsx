@@ -4,12 +4,12 @@ import { useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { Sparkles } from "lucide-react";
 import { hrefDe } from "../../rota.js";
-import { CARTOES, atual, nomeCer } from "./dados.js";
+import { CARTOES, SELO_SO_O_APP, atual, nomeCer, soOApp } from "./dados.js";
 import { AbasCerebro, Breve, Carregando, ErroCarga, IaIco, useEntrada } from "./comum.jsx";
 import "../../estilo/cerebro.css";
 
 function pilula(k, pr, soApp) {
-  if (!pr[k]) return k === "claude" && soApp ? ["selo-atraso", "só o do app Claude · falta o oficial", soApp] : ["selo-breve", "não encontrado neste PC"];
+  if (!pr[k]) return soApp[k] ? ["selo-atraso", SELO_SO_O_APP[k], soApp[k]] : ["selo-breve", "não encontrado neste PC"];
   return k === "antigravity" ? ["selo-atraso", "encontrado · a validar"] : ["selo-ok", "encontrado neste PC"];
 }
 
@@ -25,7 +25,9 @@ function CartaoIa({ k, pr, soApp, on, aoEscolher, i, breve }) {
       <IaIco k={k} />
       <b className="cb-cartao-nome">{nomeCer(k)}</b>
       <span className="texto-p">{q}</span>
-      {breve ? <Breve /> : k === "codex" ? <span className="cb-cel" data-fn="codex_fora_do_lugar_padrao">{selo}</span> : selo}
+      {breve ? <Breve /> : k === "codex" ? (
+        <span className="cb-cel" data-fn="codex_fora_do_lugar_padrao"><span className="cb-cel" data-fn="codex_do_aplicativo_da_loja">{selo}</span></span>
+      ) : selo}
       <ul className="cb-cartao-lista">{li.map(x => <li key={x}>{x}</li>)}</ul>
     </motion.button>
   );
@@ -38,7 +40,7 @@ export default function Cerebro({ config }) {
   if (!c) return <div className="cb-col">{config.erro ? <ErroCarga erro={config.erro} aoTentar={config.recarregar} /> : <Carregando />}</div>;
   if (!c.inteligencia) return <div className="cb-col"><ErroCarga erro="A resposta do servidor não trouxe as escolhas de inteligência." aoTentar={config.recarregar} /></div>;
 
-  const ig = c.inteligencia, pr = ig.programas || {}, soApp = ig.claude_so_do_app;
+  const ig = c.inteligencia, pr = ig.programas || {}, soApp = soOApp(ig);
   const escolhido = sel || atual(c);
   const pronto = ["claude", "codex", "antigravity", "opencode"].includes(escolhido);
   const nome = nomeCer(escolhido);
@@ -60,7 +62,7 @@ export default function Cerebro({ config }) {
         <div className="cb-cerebros" role="group" aria-label="Qual IA de texto você vai usar" data-fn="ce_escolher">
           <CartaoIa k="claude" on={escolhido === "claude"} i={0} {...props} />
           <div className="cb-cel" data-fn="ce_codex"><CartaoIa k="codex" on={escolhido === "codex"} i={1} {...props} /></div>
-          <CartaoIa k="antigravity" on={escolhido === "antigravity"} i={2} {...props} />
+          <div className="cb-cel" data-fn="antigravity_so_o_aplicativo"><CartaoIa k="antigravity" on={escolhido === "antigravity"} i={2} {...props} /></div>
           <div className="cb-cel" data-fn="ce_opencode"><CartaoIa k="opencode" on={escolhido === "opencode"} i={3} {...props} /></div>
           <motion.a className={"cartao compacto cb-cartao-ia cb-pers" + (escolhido === "personalizar" ? " cb-on" : "")} href={hrefDe("/inteligencia")}
             data-fn="ce_do_meu_jeito" {...entrada(4)} whileHover={{ y: -3 }}>
@@ -83,7 +85,7 @@ export default function Cerebro({ config }) {
           <button type="button" className="bt bt-principal" disabled title={`${nome} não encontrado neste PC: instale o programa e faça o login nele`}>Usar o {nome} como IA de texto (grátis: usa a sua assinatura, o PANDORA não cobra)</button>
         )}
       </div>
-      {soApp && <p className="texto-p cb-nota cb-nota-coral">{soApp}</p>}
+      {soApp[escolhido] && <p className="texto-p cb-nota cb-nota-coral">{soApp[escolhido]}</p>}
       <p className="texto-p cb-nota">Login e chaves ficam nos próprios programas. O PANDORA nunca pede a sua senha.</p>
     </div>
   );
