@@ -122,7 +122,7 @@ export default function Funcoes({ c, escolhas, mudar, tarefa, setTarefa, aoPrese
               <div className="linha-texto">
                 <div className="linha-titulo">{nomeCurto(f)}</div>
                 <div className="linha-meta">{QUE[f.id] || ""}</div>
-                {NOTA[f.id] && <div className="linha-meta">{NOTA[f.id]}</div>}
+                {NOTA[f.id] && <div className="linha-meta cb-funcao-nota">{NOTA[f.id]}</div>}
                 {(f.precisa || []).some(p => PRECISA[p]) && (
                   <div className="cb-precisa">{(f.precisa || []).filter(p => PRECISA[p]).map(p => <span key={p} className="selo selo-breve">{PRECISA[p]}</span>)}</div>
                 )}

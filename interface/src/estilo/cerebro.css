@@ -73,6 +73,8 @@
 .cb-funcao:hover { background: rgba(255, 255, 255, .03); }
 .cb-funcoes-sub { padding: var(--e2) var(--e2) 4px; border-top: 1px solid var(--borda); margin-top: var(--e1); }
 .cb-funcao-nome { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* a nota da função (o que acontece sem o Claude, quem pesquisa) é frase inteira: quebra a linha em vez de cortar */
+.linha-texto > .cb-funcao-nota { white-space: normal; }
 .cb-funcao-ico { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; color: var(--lilas); background: var(--vidro-escuro); border: 1px solid var(--borda); }
 .cb-funcao-estado { display: flex; min-width: 0; }
 .cb-precisa { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; white-space: normal; }
