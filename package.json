@@ -1,0 +1,25 @@
+{
+  "name": "pandora",
+  "private": true,
+  "version": "1.0.5",
+  "type": "module",
+  "description": "PANDORA Gratuito — estúdio local de produção de vídeos longos, biblioteca de motion, vozes, Oráculo e Cidade Pandora.",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "vite build --config interface/vite.config.js",
+    "start": "NODE_ENV=production node server.js",
+    "lint": "node --check server.js && node --check server/api.js && node --check server/store.js && node --check server/adsStore.js && node --check shared/adsEngine.js && node --check interface/src/studio/engine.js"
+  },
+  "dependencies": {
+    "animejs": "^5.0.1",
+    "express": "^4.21.2",
+    "lucide-react": "^1.85.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

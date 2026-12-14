@@ -2,6 +2,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 // O CSS é um só para o programa inteiro. O que a entrada (main.jsx) carrega é de todos; qualquer outro arquivo de src/estilo
 // é de uma tela e sai CERCADO: só vale dentro de quem tem a classe e-<arquivo>, que ferramentas/juntar_telas.py põe em cada
@@ -35,15 +38,28 @@ function cercarCss() {
 }
 
 export default defineConfig({
+  root: ROOT,
   plugins: [cercarCss(), react()],
-  base: '/nova/',
+  base: '/',
+  define: {
+    'import.meta.env.VITE_SO_NOVA': JSON.stringify(process.env.VITE_SO_NOVA ?? '1'),
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    hmr: false,
+    ws: false,
+    fs: {
+      allow: ['..'],
+    },
+  },
   build: {
-    outDir: '../pandora/web/nova',
+    outDir: '../dist',
     emptyOutDir: true,
-    sourcemap: false, // o servidor não entrega .map
+    sourcemap: false,
     rollupOptions: {
       output: {
-        // um ponto só por nome de arquivo (regra do servidor) e nome previsível para a parte paga (Shorts)
         entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash][extname]',

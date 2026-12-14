@@ -1,0 +1,205 @@
+# Esboço Arquitetural — **AdStudio Local** (Multi-Vídeos de Ads · Anti-Slop · Chrome-First)
+
+> **Propósito:** Unificar num estúdio web local gratuito (inspirado no [Suaviiiii/PANDORA-Studio](https://github.com/Suaviiiii/PANDORA-Studio), rodando na sua GPU RTX 3060 e abrindo direto no seu Google Chrome) toda a produção em lote de criativos de **Ads de alta conversão** — do nível **mais elaborado (IA generativa via Higgsfield MCP + 3D)** ao nível **0 fricção (Nativo Feed BR sem narração)** — já conectado ao motor que existe hoje nesta máquina (`D:\guru-tmp\moto-ads\`, `D:\video-estilos\`, `9rout/9router/` e `skills/grill-my-ads/`).
+
+---
+
+## 1. Autópsia dos 4 Vídeos de Exemplo (`E:\pack\`) & Padrão de Conversão
+
+A inspeção técnica (`ffprobe`, cortes de cena e folhas de contato em `E:\moto-ads\analise\ref1-folha.png` .. `ref4-folha.png`) dos 4 vídeos enviados mostra que **todos convergem para a mesma espinha dorsal**, mudando apenas o nível de esforço/fricção:
+
+| Referência | Specs (`ffprobe`) | Gancho (0 – corte) | Prova (meio → fim) | Áudio & Legenda | CTA & Fator de Conversão |
+|---|---|---|---|---|---|
+| **`Vídeo Garagem Notícias.mp4`** ([folha](file:///E:/moto-ads/analise/ref1-folha.png)) | `1080×1920`, `30 fps`, `21,73 s` | `0..4,5 s`: pessoa real segurando capacete na mão, virando para a câmera | `4,5..21,7 s`: gravação do grupo WhatsApp escuro **100% tela cheia** rolando ofertas reais | Narração casual contínua + tarja rosa-choque/branco estilo TikTok/CapCut | Fala *"clique em saiba mais, participar"*; zero moldura de celular falsa |
+| **`Vídeo Guru Black Motors.mp4`** ([folha](file:///E:/moto-ads/analise/ref2-folha.png)) | `1080×1920`, `30 fps`, `28,91 s` | `0..11,9 s`: 11 cortes rápidos (1–2 s) de motoqueiros/casal com baús e jaqueta | `12,0..28,9 s`: grupo WhatsApp escuro **100% tela cheia** rolando ofertas | Narração casual + legenda branca com sombra leve + **barra branca fixa** a partir de `~18 s` | Barra branca chapada no terço inferior: *"Clica no saiba mais, entre no grupo grátis"* |
+| **`Vídeo PromoRodas.mp4`** ([folha](file:///E:/moto-ads/analise/ref3-folha.png)) | `1080×1920`, `30 fps`, `12,08 s` | `0..3,0 s`: POV em 1ª pessoa pilotando moto no corredor (gancho ultra-rápido) | `3,0..12,0 s`: corte direto para grupo WhatsApp **100% tela cheia** rolando peças | Narração rápida + texto amarelo/branco com contorno preto | `9,5..12,0 s`: *"QUER ENTRAR? CLICA AQUI EMBAIXO ⬇️⬇️⬇️"* (curto, direto e agressivo) |
+| **`Vídeo Tecnan.mp4`** ([folha](file:///E:/moto-ads/analise/ref4-folha.png)) | `608×1080`, `29,97 fps`, `13,31 s` | `0..4,4 s`: mãos montando hardware + caixa branca/amarela *"POV: Você encontrou..."* | `4,4..13,3 s`: mão real segurando celular rolando o canal do WhatsApp | **Zero narração** (apenas música + texto na tela) | `10,5..13,3 s`: caixa branca retangular chapada *"VAGAS DISPONÍVEIS / LINK NA BIO"* |
+
+### Práticas comuns validadas nos 4 exemplos + pipeline atual (`AdNarrado` & `StyleA–D`)
+
+1. **Frame 0 real e imediato:** nunca começa em tela preta, fade-in ou cartão genérico; a ação real (capacete, corredor POV, produto na mão) já está no primeiro quadro.
+2. **Corte de retenção em 3–5 s (ou cortes de 1–2 s):** o gancho serve apenas para qualificar o público certo (*"motociclista"*, *"peça de moto"*) e jogar na prova.
+3. **Prova 100% tela cheia (sem AI slop):** a gravação do grupo/app ocupa `1080×1920` edge-to-edge (ou mão real segurando o celular). Nada de mockup 3D com borda neon e fundo borrado.
+4. **Sound-off first + Safe Zone dupla (`9:16` + `4:5`):** mais de 80% assistem no mudo no feed; toda promessa e CTA precisam caber dentro de `x: 64..930` e `y: 285..1490` para o mesmo render gerar `1080×1920` (Reels/Stories/TikTok) e o corte `1080×1350` (Feed FB/IG).
+5. **Música sincronizada no drop (e sem letra conflitando):** como já validado em [`montar_ad_narrado.py`](file:///D:/guru-tmp/moto-ads/pipeline/scripts/montar_ad_narrado.py), a trilha pode entrar limpa no corte gancho → prova (evitando voz de meme em inglês sobre o gancho), com *sidechain ducking* sob a voz e master em **-14 LUFS / < -1,0 dBFS**.
+6. **CTA compatível com tráfego pago (Meta/TikTok Policy):** em orgânico vale pílula `🔗 LINK`; em **Ads pagos**, proibido botão falso clicável — usar `BarraBranca` fixa (*"Clica no saiba mais, entre no grupo grátis"*) ou *"toca aqui embaixo 👇"* apontando para o botão nativo da plataforma.
+
+---
+
+## 2. Tabela de Recomendações: Do Mais Elaborado ao Mais Simples (0 Fricção)
+
+O estúdio organiza a criação por **Níveis de Produção**, seguindo a matriz **Meta Andromeda** (3 a 5 conceitos genuinamente distintos por campanha — ângulo, formato e motivador diferentes, não apenas troca de cor):
+
+| Nível | Modo / Formato | Engine & Ativos Já Existentes | Fricção (Seu Esforço) | Duração & Áudio | Quando Usar (Conversão & Funil) |
+|---|---|---|---|---|---|
+| **5 · Cinema IA + 3D** *(Mais Elaborado)* | **Híbrido Higgsfield + Blender / Three.js** | Higgsfield MCP (`Seedance 2.5` / `Kling` / `Veo` / `Soul`) + Blender/Three.js + ElevenLabs v4 | Alta (prompt + seleção de takes + créditos Higgsfield; requer `self_ai_disclosure`) | 15–25 s · Narração ElevenLabs + SFX | **Quebra de padrão extrema** em público frio saturado (ex.: mascote em cena absurda abrindo corte para o grupo real) |
+| **4 · Editorial / 3D Produto** | **Colagem Jornal (`guru-jornal`) & Celular 3D Alpha (`celular-3d`)** | HyperFrames + Three.js WebM alpha + `reticula.py` + ElevenLabs (`Jonas` / `Diego`) | Média-Alta (roteiro estruturado PAS + assets/screenshots) | 15–43 s · Narração ElevenLabs + SFX | **Público frio / consciente do problema** que precisa de contexto (storytelling *True-Crime* ou contador de preço caindo no celular 3D) |
+| **3 · Demo UI / Motion Brag** | **Demo Interativa (`guru-desconto`) & Brag Motion (`guru-motion`)** | Remotion / HyperFrames + variáveis (`preço`, `cupom`, `produto`) | Média (configurar textos/UI no painel, zero câmera) | 8–20 s · **100% Sound-off** ou trilha | **SaaS, apps, buscadores web e ofertas relâmpago** parametrizáveis em lote para remarketing e meio de funil |
+| **2 · Nativo Narrado** *(Equilíbrio Ideal)* | **`AdNarrado` (estilo Garagem / Guru Black / PromoRodas)** | Remotion (`AdNarrado.tsx`) + `DeepFilterNet` + `Whisper large-v3-turbo` + `ZoomBlur` + `BarraBranca` | Baixa (você só grava 15 s no celular; pipeline limpa ruído, corta última tomada e alinha legendas) | 12–28 s · **Sua voz tratada** + música no drop | **Melhor relação confiança × escala** para grupos de ofertas/comunidades: voz humana real + prova real + cara nativa de feed |
+| **1 · Nativo 0 Fricção** *(Mais Fácil / Escala)* | **Nativo Feed BR Sem Voz (`StyleA–D`) & Oferta Automática** | Remotion (`StyleA_CapCutRaiz`, `StyleB_RespostaComentario`, `StyleC_TelaDivididaCrua`, `StyleD_MemeLegendaBranca`) + `renderizar-oferta.mjs` | **Zero fricção** (escolhe clipe da biblioteca `P/M/B/R/Y/X` + gravação do grupo; zero microfone, zero câmera) | 8–17 s · **Sem narração** (só trilha + texto pop / caixa branca) | **Teste rápido de volume (5–20 criativos/dia)** e réplica fiel do estilo *Tecnan* / `1363050` para escalar ângulos no Andromeda |
+
+> **Regra prática do Estúdio:** ao criar uma campanha nova no modo **Lote Andromeda**, o preset padrão recomenda montar **1 vídeo Nível 2 (`AdNarrado`) + 2 ou 3 variações Nível 1 (`StyleA`, `StyleC`, `StyleD` sem voz) + 1 vídeo Nível 3/5** se houver verba/tempo para testar gancho disruptivo.
+
+---
+
+## 3. Inspirações no `PANDORA-Studio` + Arquitetura "Abre no Chrome"
+
+O [`Suaviiiii/PANDORA-Studio`](https://github.com/Suaviiiii/PANDORA-Studio) popularizou o conceito de **estúdio de vídeo local, gratuito e sem mensalidade**: roteiros via IA que você já usa + voz/legendas/montagem aceleradas na própria GPU da máquina.
+
+Nosso **AdStudio Local** adota exatamente essa filosofia **Local-First**, mas evoluída especificamente para **performance em Ads (com anti-slop e compliance Meta)** e aproveitando toda a infra já instalada no seu PC:
+
+### Fluxo de Abertura em 1 Clique (Zero Friction Launcher)
+- Um único comando / atalho (`abrir-adstudio.bat` ou `npm run studio`):
+  1. Sobe o **Servidor Local Next.js + API Worker** (ex.: `http://127.0.0.1:3410`) e garante o **9Router** local (`http://127.0.0.1:20128`) se OAuth estiver ativo.
+  2. Abre automaticamente no seu **Google Chrome** em modo aplicativo limpo (`chrome.exe --app=http://127.0.0.1:3410`) — sem abas sobrando, com cara de estúdio desktop nativo, usando o cache local de disco em **`D:\guru-tmp\adstudio\`** (protegendo o disco `C:` que tem espaço apertado).
+  3. Carrega imediatamente suas pastas locais: biblioteca de clipes (`E:\moto-ads\candidatos\` ou `D:\guru-tmp\`), gravações de grupo já anonimizadas (`cobrir_telefones.py`), trilhas normalizadas e projetos anteriores.
+
+### Arquitetura em 4 Camadas
+1. **Frontend Chrome-First (UI Moderna Anti-Slop):** Next.js App Router + CSS nativo moderno (Baseline Chrome) + `@remotion/player` embutido para preview interativo instantâneo com `inputProps` memoizados (edita texto, fonte, posição `y` e `dropSec` e vê na hora no navegador sem renderizar MP4).
+2. **Orquestrador de Jobs & Filas (SSE em Tempo Real):** Route Handlers Node.js (`ReadableStream` Server-Sent Events) que disparam os workers locais em paralelo/fila:
+   - Python Audio Worker (`tratar_voz.py` via `deep-filter.exe` + `faster-whisper-large-v3-turbo` + `ultima_tomada` + `alinhar` roteiro);
+   - Privacy OCR Worker (`cobrir_telefones.py` via RapidOCR DirectML);
+   - Render Worker (`@remotion/renderer` com `CHROME_PATH` apontando para o Chrome local / headless-shell 144 + GPU RTX 3060 + HyperFrames + FFmpeg `crop=1080:1350:0:285` + `-14 LUFS`);
+   - Lint & QA Gate (`anti_slop_lint.py` + `policy_lint.py` + `qa_video.py`).
+3. **Camada de Inteligência & OAuth (`9Router` + BYOK + Local):** gateway unificado `/v1/*` para gerar ganchos, falas, copy Meta (texto curto/longo/2 headlines/descrição) e prompts Higgsfield.
+4. **Armazenamento Leve Local:** SQLite local (mesmo padrão `sql.js`/`better-sqlite3` do `9router`) para guardar projetos, presets editáveis, fila de variações, histórico de custos/créditos e metas de aprovação QA.
+
+---
+
+## 4. Gerenciamento de Múltiplos Vídeos & Todos os Pontos Editáveis
+
+Na tela principal do estúdio, você gerencia **um Projeto de Campanha com N variações lado a lado** (matriz estilo planilha/kanban visual), onde **nada fica engessado em código**:
+
+### A. Gerenciador Multi-Vídeo (Lote & Andromeda)
+- **Grade de Variações:** lista todos os criativos do lote (`AD-01 CapCut Raiz`, `AD-02 AdNarrado Garagem`, `AD-03 Tela Dividida`, `AD-04 Meme Faixa Branca`, `AD-05 Higgsfield Hook`), com status (`Rascunho`, `Bloqueado no Lint`, `Renderizando 64%`, `Pronto 9:16 + 4:5`).
+- **Clonagem com Variação Real (Anti-Duplicata):** botão *"Gerar 5 Ângulos Andromeda"* cria 5 cards com **nível de consciência diferente** (`Frio AIDA`, `Dor PAS`, `Prova Direta`, `Meme`, `Remarketing BAB`), e **avisa** se dois cards ficaram parecidos demais (apenas troca de cor/palavra).
+- **Ações em Massa:**
+  - *Aplicar Gravação do Grupo* (com seletor de trecho `a/b/c`, ponto de início `grupoInicioSec` e selo verde de *"Telefones cobertos por OCR"*);
+  - *Rodar Lint em Todos*;
+  - *Renderizar Fila Completa (`9:16` + `4:5` + `poster.jpg` + `copy-meta.json`)*;
+  - *Abrir Folha de Contato Comparativa* (grade visual lado a lado das miniaturas + player de áudio para ouvir a mix final antes de baixar).
+
+### B. Painel de Pontos Editáveis (Inspector ao Vivo no Chrome)
+
+Cada vídeo selecionado abre o **Player `@remotion/player` (com toggle de Safe Zone `9:16` / `4:5`)** ao lado de abas organizadas e **100% editáveis**:
+
+1. **Tipografia ("Qual Fonte Usar"):**
+   - **Seletor com Trava Inteligente de Modo (Anti-Slop):**
+     - Quando o estilo é **Nativo Feed BR / `AdNarrado`**: exibe apenas as 4 fontes nativas aprovadas — **`Baloo 2` (800)**, **`Titan One` (400)**, **`TikTok Sans` (700/800)** e **`Arimo` (700)** — bloqueando fontes de SaaS/código (`IBM Plex Mono`, `Space Mono`, `DM Sans`).
+     - Quando o estilo é **Estúdio / Editorial / Brag (Níveis 3–5)**: libera as fontes locais já catalogadas em `D:\video-estilos\externas\fontes\` (`Sora`, `Inter`, `Anton`, `Bebas Neue`, `Oswald`, `Montserrat`, `Poppins`, `Archivo Black`, `Bangers`, `Rubik`, `Luckiest Guy`, `Permanent Marker`).
+   - Controles diretos: **tamanho (`fontSize`)**, **cor do texto**, **contorno externo (`strokeWidth`, ex.: `9 px`)**, **preset de glow** (`#35F2D8` ciano, `#A6FF2E` limão ou desligado), **caixa branca estilo TikTok** (`box-decoration-break: clone`) e **entrada da legenda** (*pop por letra*, *quique por palavra* ou *estática por frase*).
+
+2. **Estrutura, Gancho & Safe Zone:**
+   - **Nível / Template:** troca entre `AdNarrado`, `StyleA`, `StyleB`, `StyleC`, `StyleD`, `Celular 3D`, `Colagem Jornal`, `Demo UI`, `Brag Motion` ou `Higgsfield Hybrid`.
+   - **Textos & Roteiro:** campos para `hookPhrase1`, `hookPhrase2`, `midLabel1/2`, `barraTexto` (*"Clica no saiba mais, entre no grupo grátis"*) e `ctaText`. Mostra **contador de palavras em tempo real** (`≤ 9` palavras) e **destaca ao vivo** qualquer palavra proibida da lista negra (`copy-anti-ia.md` + `policy_lint.py`).
+   - **Posicionamento Visual:** sliders para `topoLegendaY` e `barraTopY` travados/alertados se saírem da safe zone `x: 64..930` / `y: 285..1490`.
+
+3. **Clipes, Prova & Transição:**
+   - **Seletor de Clipe de Abertura (Biblioteca + Upload + Higgsfield):** grade filtrável por prefixo (`P` Pexels, `M` Mixkit, `B` Motoboy, `R` Memes, `Y` YouTube Autorizado, `X` X/Twitter, `H` Higgsfield IA, `U` Meus Vídeos), mostrando **status de licença para Ads pagos** (ex.: Pexels/Mixkit = liberado; YouTube/X = pede print de autorização; Higgsfield = marca `self_ai_disclosure`).
+   - **Trim & Ponto de Corte (`hookStartFrom`, `cutSec`/`dropSec`, `groupStartFrom`):** slider visual sobre a barra de tempo.
+   - **Transição no Corte:** `ZoomBlur` radial CapCut (12 frames, 8 cópias, `-4°`), `Corte Seco`, ou `Empurrão 5 frames` (Estilo C).
+
+4. **Áudio, Voz & Masterização:**
+   - **Fonte de Voz (4 modos):**
+     - `Minha Voz (Mic)` → upload ou pasta monitorada (`E:\moto-ads\gravacoes\`) + checkbox *"Limpar com DeepFilterNet"* + *"Pegar última tomada automaticamente"* + *"Alinhar texto com roteiro via Whisper"*;
+     - `ElevenLabs v4` → seletor de voz (`Jonas`, `Diego`, `Lucas`, `Ezreal`) + `stability/style`;
+     - `TTS Local / Edge` → gratuito para rascunhos/autoteste;
+     - `0 Fricção (Sem Voz)` → mudo de voz, foco 100% em texto + música.
+   - **Trilha & Sincronia:** biblioteca local (`Shooting Stars`, `Sunroof`, Mixkit, Meta Sound Collection) com botão *"Detectar Drop (`analisar-batidas.py`)"*, opção **"Entrar música só no drop"** (evita voz/ruído indesejado na abertura), controle de **ducking (`-9 dB` + compressor sidechain)** e trava automática de master em **`-14 LUFS` / `TP < -1,0 dBFS`**.
+
+5. **Destino & Compliance (Orgânico vs. Meta/TikTok Ads):**
+   - Switch **`Orgânico` ↔ `Meta/TikTok Ads`**:
+     - No modo **Ads**: troca automaticamente `🔗 LINK` por CTA nativo (*"toca aqui embaixo 👇"* / `BarraBranca`), exige corte **`4:5` (`1080×1350`)** além do **`9:16` (`1080×1920`)**, habilita `policy_lint.py` estrito e gera os 5 campos de copy do Meta Ads + UTMs (`scripts/utm.py`).
+
+---
+
+## 5. Área Dedicada ao **Higgsfield MCP** (Geração de Vídeo Maior & Avançada)
+
+Para projetos que precisam sair do banco de vídeo comum (Nível 5 ou ganchos *pattern interrupt* impossíveis de filmar), o estúdio terá uma aba/painel exclusivo conectado ao **servidor MCP oficial da Higgsfield** (`https://mcp.higgsfield.ai/mcp` via OAuth):
+
+1. **Conexão & Saldo em Tempo Real:**
+   - Botão *"Conectar Higgsfield MCP (OAuth)"* (abre login oficial da Higgsfield no Chrome).
+   - Mostra **saldo atual de créditos** antes de disparar qualquer geração (regra crítica: chamadas via MCP **consomem créditos pagos** do plano mesmo se a UI web tiver filas ilimitadas).
+2. **Modos de Uso Integrados ao Projeto:**
+   - **Modo A — Hook Pattern Interrupt (3–5 s):** gera só a abertura cinematográfica/surreal (ex.: moto voando, capacete quebrando em câmera lenta, mascote em ação) e **corta no drop direto para o seu grupo real em tela cheia** — custo mínimo de créditos + máxima conversão.
+   - **Modo B — Cena Completa / Mascote Consistente (`Soul` + `Seedance 2.5` / `Kling` / `Veo`):** gera múltiplos planos de 4–15 s mantendo consistência de personagem (ex.: mascote do Guru, cartoon de tinta estilo *Zelva*), que caem direto na timeline multi-clipe do projeto.
+   - **Modo C — Pós-edição MCP:** upscale, reframe `9:16` e remoção de fundo diretamente pela barra do clipe.
+3. **Construtor de Prompt Guiado (Zero Prompt Ruim):**
+   - Usa as regras reais já salvas em `D:\video-estilos\externas\web\higgsfield.ai_blog_seedance-2-5-prompting-guide.md`: campos separados para *Sujeito*, *Ação*, *Câmera/Lente*, *Iluminação*, *Movimento* e *Proporção (`9:16`)*.
+   - Um LLM conectado (via seção 6) refina seu texto em PT-BR para o prompt ideal do modelo selecionado (`Seedance 2.5`, `Kling`, `Veo`) antes de confirmar o gasto de créditos.
+4. **Rastreabilidade & Compliance Automático:**
+   - Todo clipe baixado do Higgsfield entra na pasta `H` do projeto com metadado de origem e **liga automaticamente o aviso `self_ai_disclosure` (Meta Ads)** na exportação do pacote de campanha.
+
+---
+
+## 6. Conexões de APIs de LLM & OAuth (Claude Code, ChatGPT, APIs e Local)
+
+Para atender à exigência de conectar **APIs de LLM e OAuth (Claude Code, ChatGPT/Codex, etc.)** sem reinventar a roda e sem pagar assinatura duplicada, o estúdio integra **diretamente o `9Router`** já existente em [`9rout/9router/`](file:///C:/Users/andre/OneDrive/Documents/TEKPROJETO/9rout/9router/CLAUDE.md):
+
+### Painel "Motores de IA & Conexões"
+
+| Aba / Camada | O que Conecta | Como Funciona na Prática | Uso Ideal no Estúdio |
+|---|---|---|---|
+| **1 · OAuth de Assinaturas (via `9Router` `localhost:20128/v1`)** | **Claude Code (Anthropic OAuth)**, **ChatGPT / OpenAI Codex (OAuth)**, **GitHub Copilot**, **Google Gemini**, **Kiro** | Clique em *"Conectar com OAuth"* → abre o fluxo oficial do `9Router` no Chrome → salva tokens em SQLite local com **auto-refresh**, **rotação multi-conta** e **auto-fallback** (Assinatura → Barato → Grátis) + economia de tokens via RTK | Roteiros Andromeda, revisão de copy anti-IA, tradução/refinamento de prompts para Higgsfield, análise de oferta |
+| **2 · Chaves de API (BYOK)** | **OpenAI API**, **Anthropic API**, **Google AI / Gemini**, **OpenRouter**, **Groq**, **ElevenLabs (`eleven_v4`)**, **Meta Ads MCP / Token** | Campos mascarados salvos apenas em `.env.local` / cofre SQLite local (nunca vão para o navegador ou logs). Botão *"Testar Conexão & Latência"* por chave | Narração `Jonas`/`Diego` (ElevenLabs), geração rápida em lote (Groq/OpenRouter), criação de rascunhos `PAUSED` no Meta Ads (`grill-my-ads`) |
+| **3 · Motores 100% Locais (Offline / RTX 3060)** | **Ollama / LM Studio** (`localhost:11434/v1`), **`DeepFilterNet`** (`deep-filter.exe`), **`Whisper large-v3-turbo`**, **`RapidOCR`** (`DirectML`), **`MODNet`** | Zero custo por token, zero envio de dados externos; detecção automática de porta/binário na inicialização | Limpeza de microfone, transcrição e alinhamento palavra a palavra, cobertura de telefones no WhatsApp e geração de variações simples de texto |
+
+### Roteamento por Papel (Smart Routing)
+Na própria UI você escolhe qual conexão responde por cada tarefa:
+- **Diretor Criativo (Roteiros & Ângulos Andromeda):** ex. `Claude (OAuth)` ou `GPT (Codex OAuth)`.
+- **Engenheiro de Prompt (Higgsfield / Seedance):** ex. `Claude / Gemini` lendo o guia local.
+- **Revisor Rápido / Headlines (Alto Volume):** ex. `Groq` / `MiniMax` / `Ollama` local.
+- **Voz:** `Minha Voz + DeepFilterNet` (padrão pessoal) ou `ElevenLabs Jonas` (padrão estúdio).
+
+---
+
+## 7. Design Anti-Slop da Interface Web ([Chrome Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance?hl=pt-br))
+
+Aplicamos o **Anti-Slop** tanto nos **vídeos exportados** quanto na **própria interface do estúdio**, seguindo as diretrizes oficiais do Google Chrome Team (**Modern Web Guidance** — recursos *Baseline* nativos da plataforma web no lugar de frameworks inchados e UI genérica de "SaaS roxo de IA"):
+
+### 1. Padrões Modernos da Plataforma Chrome (Sem Bloat JS)
+- **Top Layer Nativo (`<dialog>` + Popover API + Invoker Commands):**
+  - Seletores de fonte, inspetor de áudio, cofre de APIs/OAuth e modal do Higgsfield usam `<dialog>`, `popover="auto"` e atributos declarativos (`commandfor`, `command`) — ganham fechamento por `Esc`, *light-dismiss*, gerenciamento de foco e acessibilidade nativa sem bibliotecas pesadas de modal.
+- **Animações de Entrada/Saída sem JS (`@starting-style` + `transition-behavior: allow-discrete` + `overlay`):**
+  - Gavetas de propriedades e popovers animam direto na *Top Layer* do Chrome de forma fluida em 60 fps.
+- **View Transitions API (`document.startViewTransition()` + `view-transition-name`):**
+  - Transição espacial real ao clicar num card da **Grade Multi-Vídeo** para abrir o **Editor/Player** daquele anúncio, ou ao abrir a **Folha de Contato QC**.
+- **Layout Responsivo por Componente (CSS Grid + Subgrid + Container Queries `@container`):**
+  - Cards de vídeo (`9:16` / `4:5`) e o inspetor lateral adaptam densidade e controles pelo espaço do próprio painel (`@container`), sem quebrar quando você redimensiona a janela do Chrome.
+- **Seletores Modernos (`:has()`, `:is()`, `:where()`, CSS Nesting):**
+  - Estados visuais (ex.: card com erro `HIGH` no lint, clipe com áudio desabilitado, variação marcada para render em lote) estilizados em CSS puro via `:has(...)`, eliminando estado duplicado em JavaScript.
+- **APIs Nativas do Chrome para Estúdio Local:**
+  - **Web Audio API:** desenho real da *waveform* da sua gravação, medidor visual de corte de silêncio e preview da mixagem com ducking antes do FFmpeg.
+  - **File System Access API / Drag & Drop nativo:** soltar gravações `.m4a`/`.mp4` do celular direto na variação desejada.
+  - **Audit integrado:** rodar `npx modern-web-guidance@latest legacy-scan` no CI/setup do frontend para impedir padrões obsoletos.
+
+### 2. Estética Visual Anti-AI-Slop (Bancada de Edição Técnica, Não "Template de IA")
+- **Paleta perceptual em `oklch()` com `color-scheme: dark`:** fundo carvão fosco sólido (sem *aurora* roxa/azul, sem *glassmorphism* gratuito, sem `box-shadow` neon em cards).
+- **1 cor de acento funcional:** apenas para o botão primário (*Renderizar Lote* / *Aprovar*) e marcadores de playhead; semáforo discreto só para `PASS / WARN / BLOCK` do lint e LUFS.
+- **Tipografia de ferramenta real:** `font-variant-numeric: tabular-nums` em todos os timecodes (`00:03.20`), LUFS (`-14.1`), FPS e contadores de palavras — os números nunca "pulam" durante a edição.
+- **Zero métrica ou badge decorativa:** nenhum indicador inventado (`"Score Viral 98%"`, `"IA Turbinada"`, `"AO VIVO"`). Só dados reais medidos pelo `ffprobe`, `anti_slop_lint.py`, `policy_lint.py` e `qa_video.py`.
+
+---
+
+## 8. Gates Obrigatórios Antes de Qualquer Exportação
+
+Nenhum vídeo do lote é marcado como **Pronto para Subir** sem passar pelos 4 portões automáticos já existentes no projeto:
+
+1. **Gate Anti-Slop (`anti_slop_lint.py`):** 0 ocorrências da lista negra de copy de IA, zero pontuações/separadores artificiais (`—`, `•`, `//`), zero `CAIXA ALTA` > 2 palavras, `≤ 9` palavras por tela; no modo Nativo, trava estrita nas 4 fontes fechadas.
+2. **Gate Compliance Meta/TikTok (`policy_lint.py`):** 0 alertas `HIGH` (sem atributos pessoais diretos, sem promessas absolutas, sem botão falso `🔗 LINK` no modo Ads, aviso de `self_ai_disclosure` se houver Higgsfield/ElevenLabs).
+3. **Gate Privacidade & Direitos:** confirma se `cobrir_telefones.py` rodou na gravação do grupo escolhida e verifica se o clipe de abertura (`P/M/B/R` vs `Y/X`) tem licença/autorização registrada para anúncio pago.
+4. **Gate Técnico (`qa_video.py` + FFmpeg):**
+   - `9:16` (`1080×1920`) + `4:5` (`1080×1350`, `crop=1080:1350:0:285`) sem texto cortado;
+   - Áudio em **`-14 LUFS`** (±0,5) e true peak **`< -1,0 dBFS`**;
+   - Quadros iniciais sem tela preta/fade + folha de contato gerada para conferência visual rápida.
+
+---
+
+## 9. Plano de Implementação Sugerido (Em 4 Fases Incrementais)
+
+| Fase | Entregável | O que Reutiliza Direto do Workspace |
+|---|---|---|
+| **Fase 1 · Casca Chrome + Player ao Vivo** | App Next.js local (`--app` no Chrome), UI CSS Baseline (`<dialog>`, Popover, View Transitions, `@container`, `oklch`), Player `@remotion/player` com safe zones `9:16` e `4:5`, seletor de fontes e painel editável conectado aos presets de `AdNarrado` + `StyleA–D`. | `D:\guru-tmp\moto-ads\pipeline\remotion\src\styles\*`, `ESCOLHA-E-GRAVE.html`, `falas.json` |
+| **Fase 2 · Orquestrador Multi-Vídeo & Áudio Local** | Fila de render SSE, upload/monitor de voz com `DeepFilterNet` + `Whisper` (`ultima_tomada` + `alinhar`), `cobrir_telefones.py` no clique, render em lote `9:16 + 4:5` e folha de contato QC. | `montar_ad_narrado.py`, `gerar-lote.py`, `tratar_voz.py`, `qa_video.py`, `anti_slop_lint.py`, `policy_lint.py` |
+| **Fase 3 · Ponte `9Router` (OAuth + APIs)** | Aba de Conexões apontando para `9rout/9router` (`localhost:20128/v1`) para usar Claude Code / ChatGPT OAuth + chaves BYOK + Ollama local na geração de lotes Andromeda e headlines. | `9rout/9router/` (`open-sse`, SQLite/OAuth, `/v1/*`) |
+| **Fase 4 · Painel Higgsfield MCP & Publicação Draft** | Aba Higgsfield MCP (`https://mcp.higgsfield.ai/mcp`) com estimativa de créditos, prompt builder guiado pelo guia `Seedance 2.5`, trava automática de `self_ai_disclosure` e exportação direta para rascunho `PAUSED` via `grill-my-ads`. | `D:\video-estilos\externas\web\higgsfield.ai_blog_seedance-2-5-prompting-guide.md`, `skills/grill-my-ads/` |

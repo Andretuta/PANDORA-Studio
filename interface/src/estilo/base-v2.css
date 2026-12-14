@@ -19,69 +19,70 @@
   font-display: swap;
 }
 
-/* ---------- 2. Variáveis ---------- */
+/* ---------- 2. Variáveis · Anti-Slop Matte Charcoal oklch() ---------- */
 :root {
-  interpolate-size: allow-keywords; /* deixa a altura do painel animar */
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
 
-  /* fundo e texto */
-  --fundo: #0b0810;
-  --texto: #f2ecf7;
-  --texto-2: #a79cb7;
-  --texto-3: #7a6f8a;
+  /* superfícies neutras foscas (zero vidro roxo / zero aurora) */
+  --fundo: oklch(0.142 0.005 260);
+  --superficie-1: oklch(0.172 0.006 260);
+  --superficie-2: oklch(0.205 0.007 260);
+  --superficie-3: oklch(0.238 0.008 260);
 
-  /* cores de estado */
-  --lilas: #cba3ff;
-  --coral: #ff8f6b;
-  --verde: #6fdc9b;
-  --roxo-ativo: rgba(92, 42, 153, .45);
-  --borda-ativa: rgba(203, 163, 255, .45);
+  --texto: oklch(0.945 0.004 260);
+  --texto-2: oklch(0.72 0.008 260);
+  --texto-3: oklch(0.56 0.008 260);
 
-  /* âmbar (fixo, usado também no selo Turbo) */
-  --ambar: #efaa45;
-  --ambar-grad: linear-gradient(135deg, #ffca85, #efaa45);
-  --ambar-texto: #452b00;
+  /* acento funcional único (âmbar técnico) + estados semânticos estritos */
+  --ambar: oklch(0.76 0.155 68);
+  --ambar-grad: oklch(0.76 0.155 68);
+  --ambar-texto: oklch(0.15 0.02 68);
+  --lilas: oklch(0.76 0.155 68);
+  --coral: oklch(0.66 0.195 25);
+  --verde: oklch(0.72 0.145 152);
+  --roxo-ativo: oklch(0.24 0.015 68);
+  --borda-ativa: oklch(0.76 0.155 68 / 0.55);
 
-  /* destaque principal (âmbar no Estúdio, lilás no Shorts) */
   --destaque: var(--ambar);
-  --destaque-grad: var(--ambar-grad);
+  --destaque-grad: var(--ambar);
   --destaque-texto: var(--ambar-texto);
-  --destaque-brilho: rgba(239, 170, 69, .35);
+  --destaque-brilho: transparent;
 
-  /* vidro */
-  --vidro-moldura: rgba(30, 20, 44, .72);
-  --vidro: rgba(40, 28, 58, .55);
-  --vidro-escuro: rgba(18, 12, 28, .55);
-  --borda-moldura: rgba(124, 77, 189, .40);
-  --borda: rgba(160, 120, 220, .18);
-  --borda-forte: rgba(160, 120, 220, .30);
-  --brilho-topo: inset 0 1px 0 rgba(255, 255, 255, .06);
+  /* compatibilidade com telas legadas sem glassmorphism */
+  --vidro-moldura: var(--fundo);
+  --vidro: var(--superficie-1);
+  --vidro-escuro: var(--superficie-2);
+  --borda-moldura: oklch(0.25 0.008 260);
+  --borda: oklch(0.26 0.008 260);
+  --borda-forte: oklch(0.32 0.01 260);
+  --brilho-topo: none;
 
-  /* raios */
-  --r-pequeno: 10px;
-  --r-medio: 14px;
-  --r-grande: 16px;
-  --r-moldura: 20px;
-  --r-pilula: 999px;
+  /* raios técnicos contidos */
+  --r-pequeno: 6px;
+  --r-medio: 8px;
+  --r-grande: 10px;
+  --r-moldura: 0px;
+  --r-pilula: 6px;
 
   /* espaços (grade de 8 px) */
   --e1: 8px; --e2: 16px; --e3: 24px; --e4: 32px; --e5: 40px; --e6: 48px; --e8: 64px;
 
-  /* sombras */
-  --sombra-moldura: 0 0 0 1px rgba(124, 77, 189, .25), 0 30px 80px rgba(60, 20, 110, .35);
-  --sombra-cartao: 0 12px 40px rgba(14, 6, 28, .45);
-  --sombra-flutuante: 0 16px 48px rgba(14, 6, 28, .55), 0 0 0 1px rgba(124, 77, 189, .12);
+  /* profundidade plana: borda 1px sem sombras neon */
+  --sombra-moldura: none;
+  --sombra-cartao: none;
+  --sombra-flutuante: 0 12px 32px oklch(0.05 0 0 / 0.55);
 
   /* painel */
-  --painel-w: 232px;
-  --transicao: .35s cubic-bezier(.4, 0, .2, 1);
+  --painel-w: 224px;
+  --transicao: .2s cubic-bezier(.2, 0, 0, 1);
 }
 
-/* Shorts: o destaque vira lilás */
 body.tema-shorts {
-  --destaque: var(--lilas);
-  --destaque-grad: linear-gradient(135deg, #e6d0ff, #b383f5);
-  --destaque-texto: #2a0f4d;
-  --destaque-brilho: rgba(203, 163, 255, .35);
+  --destaque: var(--ambar);
+  --destaque-grad: var(--ambar);
+  --destaque-texto: var(--ambar-texto);
+  --destaque-brilho: transparent;
 }
 
 /* ---------- 3. Reset leve ---------- */
@@ -92,165 +93,138 @@ body {
   font-size: 14px;
   line-height: 1.5;
   color: var(--texto);
-  background:
-    radial-gradient(900px 600px at 0% 0%, rgba(110, 50, 180, .22), transparent 60%),
-    radial-gradient(800px 600px at 100% 100%, rgba(90, 40, 160, .20), transparent 60%),
-    radial-gradient(600px 400px at 100% 0%, rgba(239, 170, 69, .05), transparent 70%),
-    var(--fundo);
+  background: var(--fundo);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--lilas); text-decoration: none; }
+a { color: var(--ambar); text-decoration: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--lilas); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; border-radius: 4px; }
 
 /* barras de rolagem finas */
-* { scrollbar-width: thin; scrollbar-color: rgba(160, 120, 220, .28) transparent; }
+* { scrollbar-width: thin; scrollbar-color: oklch(0.32 0.008 260) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgba(160, 120, 220, .28); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: oklch(0.32 0.008 260); border-radius: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* ícones em linha */
 .ico {
-  width: 20px; height: 20px; flex: none;
-  fill: none; stroke: currentColor; stroke-width: 1.6;
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.ico-p { width: 16px; height: 16px; }
+.ico-p { width: 15px; height: 15px; }
 
-/* ---------- 4. Moldura do programa ---------- */
+/* ---------- 4. Moldura da bancada (full-bleed) ---------- */
 .moldura {
   position: fixed;
-  inset: 8px;
+  inset: 0;
   display: flex;
-  align-items: flex-start;
-  border-radius: var(--r-moldura);
-  border: 1px solid var(--borda-moldura);
-  background:
-    radial-gradient(700px 300px at 50% -10%, rgba(203, 163, 255, .07), transparent 70%),
-    var(--vidro-moldura);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  box-shadow: var(--brilho-topo), var(--sombra-moldura);
-  overflow: hidden;
-  overflow: clip; /* a gaveta da conversa fica fora da borda (translateX): clip corta igual, mas foco/scrollIntoView não conseguem rolar a moldura para o lado */
+  align-items: stretch;
+  border-radius: 0;
+  border: 0;
+  background: var(--fundo);
+  overflow: clip;
 }
 
-/* área principal: nunca passa da moldura */
 .principal {
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--e3) var(--e4) var(--e4) var(--e2);
+  padding: 20px 28px 36px;
 }
-.conteudo { max-width: 1400px; margin: 0 auto; min-width: 0; }
+.conteudo { max-width: 1480px; margin: 0 auto; min-width: 0; }
 
-/* topo de cada tela: título + ações */
 .topo-tela {
   display: flex; align-items: flex-end; justify-content: space-between;
   flex-wrap: wrap; gap: var(--e2); margin-bottom: var(--e3);
 }
 .topo-tela > * { min-width: 0; }
 
-/* ---------- 5. Painel lateral flutuante ---------- */
+/* ---------- 5. Painel lateral fixo (bancada técnica) ---------- */
 .painel {
   position: relative;
   flex: none;
   width: var(--painel-w);
-  height: auto;
-  max-height: calc(100% - 32px); /* janela baixa: o painel não passa da moldura e rola com a roda do mouse (antes o fim era cortado) */
-  margin: var(--e2) 0 var(--e2) var(--e2);
-  padding: var(--e2);
-  display: flex; flex-direction: column; gap: var(--e2);
-  border-radius: var(--r-grande);
-  border: 1px solid var(--borda-forte);
-  background:
-    linear-gradient(180deg, rgba(203, 163, 255, .06), transparent 40%),
-    var(--vidro);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--brilho-topo), var(--sombra-flutuante);
+  height: 100%;
+  margin: 0;
+  padding: 16px 12px;
+  display: flex; flex-direction: column; gap: 14px;
+  border-radius: 0;
+  border-right: 1px solid var(--borda);
+  background: var(--superficie-1);
   overflow: hidden auto;
-  scrollbar-width: none; /* a barra de rolagem apertaria o menu: fica escondida, como nas outras barras */
-  transition: width var(--transicao), height var(--transicao);
+  scrollbar-width: none;
+  transition: width var(--transicao);
 }
 .painel::-webkit-scrollbar { display: none; }
-body.painel-inteiro { --painel-w: 272px; }
-body.painel-inteiro .painel { height: calc(100% - 32px); }
+body.painel-inteiro { --painel-w: 256px; }
+body.painel-inteiro .painel { height: 100%; }
 
-/* mostra/esconde peças conforme o jeito do painel */
 body.painel-compacto .so-inteiro,
 body.painel-inteiro .so-compacto { display: none !important; }
 
-/* marca */
-.marca { display: flex; align-items: center; gap: var(--e1); padding-right: var(--e4); }
+/* marca limpa sem cursiva ou neon */
+.marca { display: flex; align-items: center; gap: 10px; padding: 2px 32px 2px 6px; }
 .marca-p {
-  font-family: "Pinyon Script", cursive;
-  font-size: 36px; line-height: 1.25;
-  padding: 6px 10px 8px 12px; margin: -6px -10px -8px -12px;  /* a pena da Pinyon passa da caixa da letra: o degradê (background-clip) cortaria */
-  background: var(--destaque-grad);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px var(--destaque-brilho));
+  width: 26px; height: 26px; border-radius: 6px;
+  display: grid; place-items: center; flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px; font-weight: 700;
+  background: var(--ambar); color: var(--ambar-texto);
 }
-.marca-nome { font-size: 12px; font-weight: 700; letter-spacing: .22em; font-variant: small-caps; color: var(--texto); }
+.marca-nome { font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--texto); }
 
-/* botão expandir / recolher */
 .bt-painel {
-  position: absolute; top: 12px; right: 12px;
-  width: 32px; height: 32px; border-radius: var(--r-pequeno);
+  position: absolute; top: 14px; right: 10px;
+  width: 28px; height: 28px; border-radius: var(--r-pequeno);
   display: grid; place-items: center;
-  color: var(--texto-2); border: 1px solid transparent;
-  transition: background .2s, color .2s, border-color .2s;
+  color: var(--texto-3); border: 1px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
 }
-.bt-painel:hover { color: var(--texto); background: rgba(255, 255, 255, .05); border-color: var(--borda); }
+.bt-painel:hover { color: var(--texto); background: var(--superficie-2); border-color: var(--borda); }
 
-/* menu principal */
 .menu { display: flex; flex-direction: column; gap: 2px; }
 .menu-item {
-  display: flex; align-items: center; gap: 12px;
-  height: 40px; padding: 0 12px;
+  display: flex; align-items: center; gap: 10px;
+  height: 36px; padding: 0 10px;
   border-radius: var(--r-pequeno);
   border: 1px solid transparent;
-  color: var(--texto-2); font-weight: 500;
+  color: var(--texto-2); font-size: 13px; font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: background .2s, color .2s, border-color .2s;
+  transition: background .15s, color .15s, border-color .15s;
 }
-.menu-item:hover { color: var(--texto); background: rgba(255, 255, 255, .04); }
+.menu-item:hover { color: var(--texto); background: var(--superficie-2); }
 .menu-item.ativo {
   color: var(--texto);
-  background: var(--roxo-ativo);
-  border-color: var(--borda-ativa);
-  box-shadow: 0 0 18px rgba(124, 77, 189, .25), var(--brilho-topo);
+  background: var(--superficie-2);
+  border-color: var(--borda-forte);
+  font-weight: 600;
 }
-.menu-item.ativo .ico { color: var(--lilas); }
+.menu-item.ativo .ico { color: var(--ambar); }
 .menu-item.turbo .ico { color: var(--ambar); }
-.menu-item .conta { margin-left: auto; font-size: 12px; color: var(--texto-3); }
+.menu-item .conta { margin-left: auto; font-size: 11px; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--texto-3); }
 
-/* cartão de status da placa */
 .status-placa {
   display: flex; align-items: center; gap: var(--e1);
-  padding: 12px; border-radius: 12px;
-  background: var(--vidro-escuro); border: 1px solid var(--borda);
+  width: 100%; text-align: left;
+  padding: 9px 10px; border-radius: var(--r-pequeno);
+  background: var(--superficie-2); border: 1px solid var(--borda);
   font-size: 12px; color: var(--texto-2); line-height: 1.35;
 }
 .status-placa strong { color: var(--texto); font-weight: 600; }
-.ponto {
-  width: 8px; height: 8px; border-radius: 50%; flex: none;
-  background: var(--verde); box-shadow: 0 0 10px var(--verde);
-}
-.ponto.atraso { background: var(--coral); box-shadow: 0 0 10px var(--coral); }
-.ponto.lilas { background: var(--lilas); box-shadow: 0 0 10px var(--lilas); }
+.ponto { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--verde); }
+.ponto.atraso { background: var(--coral); }
+.ponto.lilas { background: var(--ambar); }
 
-/* pé do painel */
-.painel-pe { display: flex; flex-direction: column; gap: 2px; padding-top: var(--e1); border-top: 1px solid var(--borda); }
-.painel-aviso { margin: 0; padding: 2px var(--e2) var(--e1); font-size: 12px; line-height: 1.4; }
-body.painel-inteiro .painel-pe { margin-top: auto; }
+.painel-pe { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--borda); margin-top: auto; }
+.painel-aviso { margin: 0; padding: 2px 10px 6px; font-size: 11px; line-height: 1.4; }
 
 /* seções que abrem e fecham (só no painel inteiro) */
 .painel-secoes {
